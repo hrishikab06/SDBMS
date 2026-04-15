@@ -9,7 +9,7 @@ def studentData():
     con = sqlite3.connect(db_path)
     cur = con.cursor()
     cur.execute(
-        "CREATE TABLE IF NOT EXISTS student(id INTEGER PRIMARY KEY, StdID text, Firstname text, Surname text, DoB text, Age text, Gender text, Address text, Mobile text, Branch text, div text, year text)"
+        "CREATE TABLE IF NOT EXISTS student(id INTEGER PRIMARY KEY, StdID text, Firstname text, Surname text, DoB text, Age text, Gender text, Address text, Mobile text, Branch text, div text, year text, email text)"
     )
     # Add new columns if they don't exist (for existing databases)
     try:
@@ -24,16 +24,18 @@ def studentData():
         cur.execute("ALTER TABLE student ADD COLUMN year text")
     except:
         pass
+    try:        cur.execute("ALTER TABLE student ADD COLUMN email text")
+    except:        pass
     con.commit()
     con.close()
 
 
-def addStdRec(StdID, Firstname, Surname, DoB, Age, Gender, Address, Mobile, Branch="", div="", year=""):
+def addStdRec(StdID, Firstname, Surname, DoB, Age, Gender, Address, Mobile, Branch="", div="", year="", email=""):
     con = sqlite3.connect(db_path)
     cur = con.cursor()
     cur.execute(
-        "INSERT INTO student VALUES (NULL,?,?,?,?,?,?,?,?,?,?,?)",
-        (StdID, Firstname, Surname, DoB, Age, Gender, Address, Mobile, Branch, div, year)
+        "INSERT INTO student VALUES (NULL,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (StdID, Firstname, Surname, DoB, Age, Gender, Address, Mobile, Branch, div, year,email)
     )
     con.commit()
     con.close()
@@ -104,12 +106,12 @@ def searchData(StdID="", Name=""):
     return rows
 
 
-def dataUpdate(id, StdID="", Firstname="", Surname="", DoB="", Age="", Gender="", Address="", Mobile="", Branch="", div="", year=""):
+def dataUpdate(id, StdID="", Firstname="", Surname="", DoB="", Age="", Gender="", Address="", Mobile="", Branch="", div="", year="",email=""):
     con = sqlite3.connect(db_path)
     cur = con.cursor()
     cur.execute(
-        "UPDATE student SET StdID=?, Firstname=?, Surname=?, DoB=?, Age=?, Gender=?, Address=?, Mobile=?, Branch=?, div=?, year=? WHERE id=?",
-        (StdID, Firstname, Surname, DoB, Age, Gender, Address, Mobile, Branch, div, year, id)
+        "UPDATE student SET StdID=?, Firstname=?, Surname=?, DoB=?, Age=?, Gender=?, Address=?, Mobile=?, Branch=?, div=?, year=?, email=? WHERE id=?",
+        (StdID, Firstname, Surname, DoB, Age, Gender, Address, Mobile, Branch, div, year, email, id)
     )
     con.commit()
     con.close()

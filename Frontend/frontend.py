@@ -62,6 +62,7 @@ class Student:
         self.Branch = StringVar()
         self.div = StringVar()
         self.year = StringVar()
+        self.email=StringVar()
 
         self.SearchStdID = StringVar()
         self.SearchName = StringVar()
@@ -87,6 +88,7 @@ class Student:
             self.addBranch_entry.delete(0, END)
             self.addDiv_entry.delete(0, END)
             self.addYear_entry.delete(0, END)
+            self.addEmail_entry.delete(0, END)
 
         def clear_edit_fields():
             self.editStdID_entry.delete(0, END)
@@ -100,6 +102,7 @@ class Student:
             self.editGender_entry.delete(0, END)
             self.editAddress_entry.delete(0, END)
             self.editMobile_entry.delete(0, END)
+            self.editEmail_entry.delete(0, END)
             self.selected_id = None
 
         def clear_search_fields():
@@ -132,7 +135,7 @@ class Student:
 
         def add_data():
             if self.access_level == 'pune':
-                tkinter.messagebox.showerror("Access Denied", "Punjab users cannot add or modify student records.")
+                tkinter.messagebox.showerror("Access Denied", "Peon users cannot add or modify student records.")
                 return
             
             if len(self.StdID.get().strip()) == 0:
@@ -143,8 +146,13 @@ class Student:
             if not validate_branch_div_year():
                 return
             
-            if not re.match(pattern,self.Mobile.get().strip()) is not None:
+            if not re.match(r'^(\+91[\-\s]?)?[6-9]\d{9}$', self.Mobile.get().strip()) or None:
                 tkinter.messagebox.showerror("Invalid Mobile Number", "Please enter a valid Indian mobile number.")
+                return
+            
+            if not re.match(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', self.email.get().strip()) or None:
+                tkinter.messagebox.showerror("Invalid Email", "Please enter a valid email address.")
+                return
 
             dbbackend.addStdRec(
                 self.StdID.get().strip(),
@@ -157,7 +165,9 @@ class Student:
                 self.Mobile.get().strip(),
                 self.Branch.get().strip(),
                 self.div.get().strip(),
-                self.year.get().strip()
+                self.year.get().strip(),
+                self.email.get().strip()
+
             )
             tkinter.messagebox.showinfo("Success", "Student record added successfully.")
             clear_add_fields()
@@ -187,6 +197,7 @@ class Student:
                     row_branch = str(row[9]).upper() if len(row) > 9 and row[9] else ""
                     row_div = str(row[10]).upper() if len(row) > 10 and row[10] else ""
                     row_year = str(row[11]) if len(row) > 11 and row[11] else ""
+                    row_email = str(row[12]) if len(row) > 12 and row[12] else ""
                     
                     # Check StdID match
                     std_id_match = True
@@ -289,6 +300,8 @@ class Student:
             self.editDiv_entry.insert(END, values[10] if len(values) > 10 else "")
             self.editYear_entry.delete(0, END)
             self.editYear_entry.insert(END, values[11] if len(values) > 11 else "")
+            self.editEmail_entry.delete(0, END)
+            self.editEmail_entry.insert(END, values[12] if len(values) > 12 else "")
             
             # Disable restricted fields for pune users
             if self.access_level == 'pune':
@@ -302,7 +315,7 @@ class Student:
 
         def update_data():
             if self.access_level == 'pune':
-                tkinter.messagebox.showerror("Access Denied", "Punjab users cannot add or modify student records.")
+                tkinter.messagebox.showerror("Access Denied", "Peon users cannot add or modify student records.")
                 return
             
             if not hasattr(self, 'selected_id') or self.selected_id is None:
@@ -325,7 +338,8 @@ class Student:
                 self.editMobile_entry.get().strip(),
                 self.editBranch_entry.get().strip(),
                 self.editDiv_entry.get().strip(),
-                self.editYear_entry.get().strip()
+                self.editYear_entry.get().strip(),
+                self.editEmail_entry.get().strip() 
             )
             tkinter.messagebox.showinfo("Success", "Student record updated successfully.")
             clear_edit_fields()
@@ -333,7 +347,7 @@ class Student:
 
         def delete_data():
             if self.access_level == 'pune':
-                tkinter.messagebox.showerror("Access Denied", "Punjab users cannot add or modify student records.")
+                tkinter.messagebox.showerror("Access Denied", "Peon users cannot add or modify student records.")
                 return
             
             if not hasattr(self, 'selected_id') or self.selected_id is None:
@@ -401,7 +415,7 @@ class Student:
         search_results_frame = Frame(search_tab, bg="white", relief=SOLID, bd=1)
         search_results_frame.pack(fill=BOTH, expand=True, padx=15, pady=(0, 15))
 
-        search_columns = ('id', 'student_id', 'firstname', 'surname', 'dob', 'age', 'gender', 'address', 'mobile', 'branch', 'div', 'year')
+        search_columns = ('id', 'student_id', 'firstname', 'surname', 'dob', 'age', 'gender', 'address', 'mobile', 'branch', 'div', 'year','email')
         self.search_tree = ttk.Treeview(search_results_frame, columns=search_columns, show='headings', height=14)
         for col, text, width in [
             ('id', 'ID', 40),
@@ -415,7 +429,8 @@ class Student:
             ('mobile', 'Mobile', 100),
             ('branch', 'Branch', 90),
             ('div', 'Division', 90),
-            ('year', 'Year', 70)
+            ('year', 'Year', 70),
+            ('email', 'Email', 150)
         ]:
             self.search_tree.heading(col, text=text)
             self.search_tree.column(col, width=width, anchor=CENTER if col in ('id', 'student_id', 'age', 'gender', 'mobile', 'div', 'year') else W)
@@ -473,6 +488,10 @@ class Student:
         self.addYear_entry = Entry(add_frame, textvariable=self.year, font=('Segoe UI', 10), bd=1, relief=SOLID, width=24)
         self.addYear_entry.grid(row=5, column=1, padx=(0, 30), pady=6)
 
+        Label(add_frame, text="Email:", bg="white", fg="#2f4968", font=('Segoe UI', 10, 'bold')).grid(row=5, column=2, sticky=W, padx=(0, 10), pady=6)
+        self.addEmail_entry = Entry(add_frame, textvariable=self.email, font=('Segoe UI', 10), bd=1, relief=SOLID, width=24)
+        self.addEmail_entry.grid(row=5, column=3, padx=(0, 30), pady=6)
+
         add_button_frame = Frame(add_tab, bg="#f2f5fb")
         add_button_frame.pack(fill=X, padx=15)
 
@@ -526,6 +545,11 @@ class Student:
         Label(edit_fields_frame, text="Year:", bg="white", fg="#2f4968", font=('Segoe UI', 10, 'bold')).grid(row=5, column=0, sticky=W, padx=(0, 10), pady=6)
         self.editYear_entry = Entry(edit_fields_frame, font=('Segoe UI', 10), bd=1, relief=SOLID, width=24)
         self.editYear_entry.grid(row=5, column=1, padx=(0, 30), pady=6)
+
+        Label(edit_fields_frame, text="Email:", bg="white", fg="#2f4968", font=('Segoe UI', 10, 'bold')).grid(row=5, column=2, sticky=W, padx=(0, 10), pady=6)
+        self.editEmail_entry = Entry(edit_fields_frame, font=('Segoe UI', 10), bd=1, relief=SOLID, width=24)
+        self.editEmail_entry.grid(row=5, column=3, padx=(0, 30), pady=6)
+
 
         edit_button_frame = Frame(edit_tab, bg="#f2f5fb")
         edit_button_frame.pack(fill=X, padx=15)
@@ -581,7 +605,7 @@ class Student:
         edit_results_frame = Frame(edit_tab, bg="white", relief=SOLID, bd=1)
         edit_results_frame.pack(fill=BOTH, expand=True, padx=15, pady=(0, 15))
 
-        edit_columns = ('id', 'student_id', 'firstname', 'surname', 'dob', 'age', 'gender', 'address', 'mobile', 'branch', 'div', 'year')
+        edit_columns = ('id', 'student_id', 'firstname', 'surname', 'dob', 'age', 'gender', 'address', 'mobile', 'branch', 'div', 'year', 'email')
         self.edit_tree = ttk.Treeview(edit_results_frame, columns=edit_columns, show='headings', height=14)
         for col, text, width in [
             ('id', 'ID', 40),
@@ -595,7 +619,8 @@ class Student:
             ('mobile', 'Mobile', 100),
             ('branch', 'Branch', 90),
             ('div', 'Division', 90),
-            ('year', 'Year', 70)
+            ('year', 'Year', 70),
+            ('email', 'Email', 150)
         ]:
             self.edit_tree.heading(col, text=text)
             self.edit_tree.column(col, width=width, anchor=CENTER if col in ('id', 'student_id', 'age', 'gender', 'mobile', 'div', 'year') else W)
